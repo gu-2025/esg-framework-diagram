@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESG Reporting Framework Map 2026</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #040d1a; font-family: Georgia, serif; }
+    button { font-family: Georgia, serif; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState } = React;
+
+
+const FRAMEWORKS = {
+  CSRD: {
+    full: "Corporate Sustainability Reporting Directive",
+    color: "#0ea5e9", bg: "#0c4a6e", type: "Regulation", origin: "EU",
+    x: 50, y: 20,
+    description: "EU law requiring ~50,000 large companies to report on sustainability impacts, risks and opportunities. The central hub of EU ESG regulation. Uses ESRS standards. Interoperable with ISSB.",
+  },
+  ESRS: {
+    full: "European Sustainability Reporting Standards",
+    color: "#38bdf8", bg: "#075985", type: "Standard", origin: "EU",
+    x: 22, y: 42,
+    description: "The technical reporting standards under CSRD, developed by EFRAG. ~70% aligned with GRI. Covers environmental, social and governance topics including climate, biodiversity, and workforce.",
+  },
+  GRI: {
+    full: "Global Reporting Initiative",
+    color: "#34d399", bg: "#064e3b", type: "Framework", origin: "International",
+    x: 50, y: 64,
+    description: "World's most widely used sustainability reporting framework. Voluntary but deeply referenced in CSRD/ESRS. GRI 2021 is the current version. Covers full range of ESG impacts.",
+  },
+  SBTi: {
+    full: "Science Based Targets initiative",
+    color: "#a78bfa", bg: "#3b0764", type: "Framework", origin: "International",
+    x: 78, y: 42,
+    description: "Sets corporate emissions reduction targets aligned with climate science (1.5°C pathway). Requires GHG Protocol accounting. Targets feed into CSRD, ISSB and SEC disclosures. Covers Scope 1, 2 & 3.",
+  },
+  ISSB: {
+    full: "International Sustainability Standards Board",
+    color: "#fb923c", bg: "#7c2d12", type: "Standard", origin: "International",
+    x: 72, y: 20,
+    description: "Produces IFRS S1 (general sustainability) and IFRS S2 (climate) standards. Investor-focused with a financial materiality lens. Absorbed TCFD in 2024. CSRD is designed to be interoperable with ISSB.",
+  },
+  "IFRS S1/S2": {
+    full: "IFRS Sustainability Disclosure Standards",
+    color: "#fdba74", bg: "#431407", type: "Standard", origin: "International",
+    x: 88, y: 32,
+    description: "The actual standards produced by ISSB. S1 covers general sustainability-related financial disclosures. S2 is climate-specific, building on TCFD. Adopted or under adoption in 30+ jurisdictions worldwide.",
+  },
+  TCFD: {
+    full: "Task Force on Climate-related Financial Disclosures",
+    color: "#f472b6", bg: "#500724", type: "Framework", origin: "International",
+    x: 78, y: 64,
+    description: "Climate risk disclosure framework: governance, strategy, risk management, metrics & targets. Absorbed into ISSB (IFRS S2) in 2024 but still widely referenced in global regulation.",
+  },
+  "GHG Protocol": {
+    full: "Greenhouse Gas Protocol",
+    color: "#fbbf24", bg: "#451a03", type: "Accounting", origin: "International",
+    x: 50, y: 86,
+    description: "The foundational standard for measuring and reporting greenhouse gas emissions. Defines Scope 1 (direct), Scope 2 (energy), and Scope 3 (value chain). Underpins virtually all corporate carbon reporting globally.",
+  },
+  SFDR: {
+    full: "Sustainable Finance Disclosure Regulation",
+    color: "#e879f9", bg: "#4a044e", type: "Regulation", origin: "EU",
+    x: 22, y: 20,
+    description: "EU regulation for financial market participants. Requires disclosure of ESG risks and sustainable investment characteristics (Article 6/8/9 funds). Complements CSRD from the investor side.",
+  },
+  "EU Taxonomy": {
+    full: "EU Taxonomy for Sustainable Activities",
+    color: "#6ee7b7", bg: "#022c22", type: "Regulation", origin: "EU",
+    x: 8, y: 36,
+    description: "EU classification system defining what counts as an environmentally sustainable economic activity. Companies reporting under CSRD must disclose EU Taxonomy alignment across six environmental objectives.",
+  },
+  "SEC Rule": {
+    full: "SEC Climate Disclosure Rule",
+    color: "#fca5a5", bg: "#450a0a", type: "Regulation", origin: "US",
+    x: 88, y: 20,
+    description: "US SEC rule requiring listed companies to disclose material climate risks and Scope 1 & 2 emissions. Partially stayed in courts but highly influential. Aligned with TCFD/ISSB framework.",
+  },
+  "SB 253": {
+    full: "CA Climate Corporate Data Accountability Act",
+    color: "#fdba74", bg: "#431407", type: "Regulation", origin: "US/CA",
+    x: 88, y: 64,
+    description: "California law requiring companies with $1bn+ revenue doing business in CA to report Scope 1, 2 AND 3 emissions annually. Affects thousands of non-US companies. Broader than the SEC rule on Scope 3.",
+  },
+  "SB 261": {
+    full: "CA Climate-Related Financial Risk Act",
+    color: "#fcd34d", bg: "#422006", type: "Regulation", origin: "US/CA",
+    x: 88, y: 52,
+    description: "California law requiring companies with $500m+ revenue doing business in CA to report climate-related financial risks biannually. Explicitly aligned with TCFD/ISSB. Enforcement paused by court injunction November 2025, subject to appeal. Paired with SB 253.",
+  },
+  SASB: {
+    full: "Sustainability Accounting Standards Board",
+    color: "#818cf8", bg: "#1e1b4b", type: "Standard", origin: "International",
+    x: 64, y: 36,
+    description: "Industry-specific sustainability disclosure standards covering 77 industries. Now part of the IFRS Foundation. Companies must refer to SASB when applying ISSB standards. ISSB is enhancing SASB standards through its 2024-2026 work plan.",
+  },
+  TNFD: {
+    full: "Taskforce on Nature-related Financial Disclosures",
+    color: "#4ade80", bg: "#052e16", type: "Framework", origin: "International",
+    x: 36, y: 80,
+    description: "Nature and biodiversity equivalent of TCFD. Over 730 organisations committed to adoption as of late 2025. ISSB is building nature-related disclosures into future IFRS standards based on TNFD, with a draft expected October 2026.",
+  },
+  CDP: {
+    full: "Carbon Disclosure Project",
+    color: "#67e8f9", bg: "#083344", type: "Framework", origin: "International",
+    x: 64, y: 80,
+    description: "Global disclosure platform through which thousands of companies report environmental data annually. Closely aligned with TCFD and GHG Protocol. Widely referenced in procurement and supply chain ESG requirements.",
+  },
+  CSDDD: {
+    full: "Corporate Sustainability Due Diligence Directive",
+    color: "#f9a8d4", bg: "#4a044e", type: "Regulation", origin: "EU",
+    x: 8, y: 56,
+    description: "EU directive requiring large companies to identify and address human rights and environmental risks across their value chains. Closely paired with CSRD — CSRD is about reporting, CSDDD is about acting. Often confused but distinct obligations.",
+  },
+  "UK SRS": {
+    full: "UK Sustainability Reporting Standards",
+    color: "#94a3b8", bg: "#0f172a", type: "Standard", origin: "UK",
+    x: 8, y: 20,
+    description: "UK sustainability reporting standards based on IFRS S1 and S2, with publication expected Q1 2026. Relevant for companies with UK operations or listed on UK markets. Signals global ISSB alignment.",
+  },
+};
+
+const CONNECTIONS = [
+  { from: "CSRD", to: "ESRS", label: "mandates", color: "#0ea5e9" },
+  { from: "ESRS", to: "GRI", label: "is approximately 70% aligned with", color: "#34d399" },
+  { from: "GHG Protocol", to: "SBTi", label: "underpins", color: "#fbbf24" },
+  { from: "GHG Protocol", to: "ESRS", label: "underpins", color: "#fbbf24" },
+  { from: "GHG Protocol", to: "ISSB", label: "underpins", color: "#fbbf24" },
+  { from: "GHG Protocol", to: "SB 253", label: "underpins", color: "#fbbf24" },
+  { from: "GHG Protocol", to: "GRI", label: "forms the basis for", color: "#fbbf24" },
+  { from: "GHG Protocol", to: "TCFD", label: "underpins the metrics of", color: "#fbbf24" },
+  { from: "GHG Protocol", to: "SEC Rule", label: "underpins", color: "#fbbf24" },
+  { from: "GRI", to: "SBTi", label: "provides the GRI 305 basis for", color: "#34d399" },
+  { from: "GRI", to: "CSRD", label: "informs", color: "#34d399" },
+  { from: "GRI", to: "ISSB", label: "informed the development of", color: "#34d399" },
+  { from: "SBTi", to: "CSRD", label: "feeds into", color: "#a78bfa" },
+  { from: "SBTi", to: "ISSB", label: "is referenced within", color: "#a78bfa" },
+  { from: "TCFD", to: "ISSB", label: "was absorbed into", color: "#f472b6" },
+  { from: "TCFD", to: "SB 261", label: "forms the basis for", color: "#f472b6" },
+  { from: "ISSB", to: "IFRS S1/S2", label: "produces", color: "#fb923c" },
+  { from: "ISSB", to: "CSRD", label: "is interoperable with", color: "#fb923c" },
+  { from: "ISSB", to: "SEC Rule", label: "is aligned with", color: "#fb923c" },
+  { from: "SFDR", to: "CSRD", label: "complements", color: "#e879f9" },
+  { from: "EU Taxonomy", to: "CSRD", label: "feeds into", color: "#6ee7b7" },
+  { from: "EU Taxonomy", to: "SFDR", label: "feeds into", color: "#6ee7b7" },
+  { from: "EU Taxonomy", to: "ESRS", label: "is required under", color: "#6ee7b7" },
+  { from: "SB 253", to: "SB 261", label: "is paired with", color: "#fdba74" },
+  { from: "SB 253", to: "SEC Rule", label: "is stricter than", color: "#fca5a5" },
+  { from: "ISSB", to: "SASB", label: "owns and enhances", color: "#fb923c" },
+  { from: "SASB", to: "IFRS S1/S2", label: "provides industry guidance for", color: "#818cf8" },
+  { from: "GHG Protocol", to: "CDP", label: "underpins", color: "#fbbf24" },
+  { from: "TCFD", to: "CDP", label: "is aligned with", color: "#f472b6" },
+  { from: "TNFD", to: "ISSB", label: "informs nature standards in", color: "#4ade80" },
+  { from: "GRI", to: "TNFD", label: "shares biodiversity alignment with", color: "#34d399" },
+  { from: "CSDDD", to: "CSRD", label: "complements", color: "#f9a8d4" },
+  { from: "EU Taxonomy", to: "CSDDD", label: "informs", color: "#6ee7b7" },
+  { from: "ISSB", to: "UK SRS", label: "forms the basis for", color: "#fb923c" },
+];
+
+const TYPE_COLORS = { Regulation: "#ef4444", Standard: "#0ea5e9", Framework: "#a78bfa", Accounting: "#fbbf24" };
+const ORIGIN_COLORS = {
+  EU: { bg: "#1d4ed8", text: "#93c5fd" },
+  International: { bg: "#1e293b", text: "#64748b" },
+  US: { bg: "#7f1d1d", text: "#fca5a5" },
+  "US/CA": { bg: "#92400e", text: "#fcd34d" },
+  UK: { bg: "#1e3a5f", text: "#93c5fd" },
+};
+
+function ESGDiagram() {
+  const [active, setActive] = useState(null);
+  const [hoveredConn, setHoveredConn] = useState(null);
+  const [filter, setFilter] = useState("All");
+  const [showInfo, setShowInfo] = useState(false);
+
+  const W = 900, H = 600;
+  const pos = (key) => ({ x: (FRAMEWORKS[key].x / 100) * W, y: (FRAMEWORKS[key].y / 100) * H });
+
+  const visibleKeys = filter === "All" ? Object.keys(FRAMEWORKS) : Object.keys(FRAMEWORKS).filter(k => FRAMEWORKS[k].origin === filter);
+  const visibleConns = CONNECTIONS.filter(c => visibleKeys.includes(c.from) && visibleKeys.includes(c.to));
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#040d1a", display: "flex", flexDirection: "column", alignItems: "center", padding: "28px 16px 60px", fontFamily: "'Georgia', serif" }}>
+
+      <div style={{ textAlign: "center", marginBottom: 18, maxWidth: 760 }}>
+        <p style={{ fontSize: 10, letterSpacing: 5, color: "#38bdf8", textTransform: "uppercase", margin: "0 0 6px" }}>ESG Reporting Landscape March 2026</p>
+        <h1 style={{ fontSize: 22, fontWeight: "normal", color: "#f0f9ff", margin: "0 0 6px", lineHeight: 1.3 }}>
+          Global ESG Frameworks, Standards & Regulations
+        </h1>
+        <p style={{ fontSize: 12, color: "#94a3b8", margin: 0 }}>CSRD · GRI · SBTi · ISSB · TCFD · IFRS · SEC · California SB253/261</p>
+      </div>
+
+      {/* Region filter */}
+      <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap", justifyContent: "center" }}>
+        {["All", "EU", "International", "US", "US/CA", "UK"].map(r => (
+          <button key={r} onClick={() => { setFilter(r); setActive(null); }} style={{
+            padding: "4px 14px", borderRadius: 20, border: "1px solid",
+            borderColor: filter === r ? "#38bdf8" : "#1e293b",
+            background: filter === r ? "rgba(56,189,248,0.1)" : "transparent",
+            color: filter === r ? "#38bdf8" : "#94a3b8",
+            fontSize: 11, cursor: "pointer", transition: "all 0.2s"
+          }}>{r === "All" ? "All Origins" : r}</button>
+        ))}
+      </div>
+
+      {/* Legend */}
+      <div style={{ display: "flex", gap: 12, marginBottom: 14, flexWrap: "wrap", justifyContent: "center" }}>
+        {Object.entries(TYPE_COLORS).map(([type, color]) => (
+          <div key={type} style={{ display: "flex", alignItems: "center", gap: 5 }}>
+            <div style={{ width: 8, height: 8, borderRadius: 2, background: color }} />
+            <span style={{ fontSize: 10, color: "#94a3b8" }}>{type}</span>
+          </div>
+        ))}
+        {Object.entries(ORIGIN_COLORS).map(([region, c]) => (
+          <div key={region} style={{ display: "flex", alignItems: "center", gap: 5 }}>
+            <div style={{ width: 18, height: 9, borderRadius: 3, background: c.bg, border: `1px solid ${c.text}55` }} />
+            <span style={{ fontSize: 10, color: "#94a3b8" }}>{region}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Info button + panel */}
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginBottom: 16 }}>
+        <button
+          onClick={() => setShowInfo(!showInfo)}
+          style={{
+            display: "flex", alignItems: "center", gap: 6,
+            padding: "5px 14px", borderRadius: 20,
+            border: `1px solid ${showInfo ? "#38bdf8" : "#1e293b"}`,
+            background: showInfo ? "rgba(56,189,248,0.1)" : "transparent",
+            color: showInfo ? "#38bdf8" : "#94a3b8",
+            fontSize: 11, cursor: "pointer", transition: "all 0.2s"
+          }}>
+          How to read this diagram
+        </button>
+        {showInfo && (
+          <div style={{ maxWidth: 660, marginTop: 10, padding: "12px 20px", background: "rgba(255,255,255,0.02)", borderRadius: 8, border: "1px solid #1e293b" }}>
+            <p style={{ fontSize: 11, color: "#94a3b8", lineHeight: 1.8, margin: 0 }}>
+              <span style={{ color: "#38bdf8", fontWeight: "bold" }}>Nodes</span> represent individual frameworks, standards, or regulations. Their border colour indicates type (Regulation, Standard, Framework, Accounting) and the badge shows origin.<br/>
+
+              <span style={{ color: "#38bdf8", fontWeight: "bold" }}>Connections are not a hierarchy.</span> Relationships range from foundational dependency to peer interoperability to historical absorption. The label on each connection explains the nature of the relationship.<br/>
+              <span style={{ color: "#38bdf8", fontWeight: "bold" }}>Applicability:</span> origin does not equal applicability. Many frameworks cross borders — CSRD affects non-EU companies, SB 253 affects non-US companies. Filter by origin to explore the institutional landscape, not to determine what applies to you.
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* SVG */}
+      <div style={{ position: "relative", width: "100%", maxWidth: 980 }}>
+        <svg viewBox={`-50 -30 ${W + 100} ${H + 60}`} style={{ width: "100%", height: "auto" }}>
+          <defs>
+            {visibleConns.map((c, i) => {
+              const isActive = active === c.from || active === c.to;
+              const isHovered = hoveredConn === i;
+              const highlighted = isActive || isHovered;
+              return (
+                <marker key={i} id={`arr-${i}`}
+                  markerWidth={highlighted ? 12 : 7}
+                  markerHeight={highlighted ? 12 : 7}
+                  refX={highlighted ? 8 : 5}
+                  refY={highlighted ? 6 : 3}
+                  orient="auto">
+                  <path d="M0,0 L0,12 L12,6 z"
+                    fill={highlighted ? c.color : "#334155"}
+                    opacity={highlighted ? 1 : 0.7}
+                    transform={highlighted ? "scale(1)" : "scale(0.58)"}
+                  />
+                </marker>
+              );
+            })}
+            <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <filter id="sglow"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+
+          {/* Lines */}
+          {visibleConns.map((conn, i) => {
+            const from = pos(conn.from), to = pos(conn.to);
+            const isActive = active === conn.from || active === conn.to;
+            const isHovered = hoveredConn === i;
+            const mx = (from.x + to.x) / 2, my = (from.y + to.y) / 2;
+            const dx = to.x - from.x, dy = to.y - from.y;
+            const len = Math.sqrt(dx*dx + dy*dy) || 1;
+            const nx = -dy/len*20, ny = dx/len*20;
+            return (
+              <g key={i}>
+                <path d={`M ${from.x} ${from.y} Q ${mx+nx} ${my+ny} ${to.x} ${to.y}`}
+                  fill="none" stroke={isActive||isHovered ? conn.color : "#1e293b"}
+                  strokeWidth={isActive||isHovered ? 2 : 1.2}
+                  strokeDasharray={isActive||isHovered ? "none" : "4,3"}
+                  markerEnd={`url(#arr-${i})`}
+                  opacity={active && !isActive ? 0.07 : isActive||isHovered ? 1 : 0.65}
+                  style={{ transition: "all 0.3s", cursor: "pointer" }}
+                  onMouseEnter={() => setHoveredConn(i)} onMouseLeave={() => setHoveredConn(null)}
+                />
+                {(isHovered||isActive) && (
+                  <text x={mx+nx*1.6} y={my+ny*1.6} textAnchor="middle" fill={conn.color} fontSize="8" fontFamily="Georgia, serif">{conn.label}</text>
+                )}
+              </g>
+            );
+          })}
+
+          {/* Nodes */}
+          {Object.entries(FRAMEWORKS).map(([key, f]) => {
+            if (!visibleKeys.includes(key)) return null;
+            const { x, y } = pos(key);
+            const isActive = active === key;
+            const isConnected = active && CONNECTIONS.some(c => (c.from===active&&c.to===key)||(c.to===active&&c.from===key));
+            const isDimmed = active && !isActive && !isConnected;
+            const typeColor = TYPE_COLORS[f.type];
+            const regionC = ORIGIN_COLORS[f.origin] || ORIGIN_COLORS.Global;
+            const r = key === "CSRD" ? 34 : key === "GHG Protocol" ? 30 : key.length > 7 ? 24 : 28;
+            const fs = key.length > 10 ? 7 : key.length > 6 ? 8.5 : 10;
+            const words = key.split(" ");
+
+            return (
+              <g key={key} style={{ cursor: "pointer" }} onClick={() => setActive(active===key ? null : key)}>
+                {isActive && <circle cx={x} cy={y} r={r+14} fill={f.color} opacity="0.1" filter="url(#glow)" />}
+                <circle cx={x} cy={y} r={r}
+                  fill={isActive ? f.bg : "#080f1e"}
+                  stroke={isActive ? f.color : isConnected ? f.color : typeColor}
+                  strokeWidth={isActive ? 2.5 : isConnected ? 2 : 1.5}
+                  opacity={isDimmed ? 0.12 : 1}
+                  style={{ transition: "all 0.3s" }}
+                  filter={isActive ? "url(#sglow)" : "none"}
+                />
+                {/* Region badge */}
+                <rect x={x - f.origin.length*3} y={y-r-12} width={f.origin.length*6} height={11} rx={3}
+                  fill={regionC.bg} opacity={isDimmed ? 0.12 : 0.95} />
+                <text x={x} y={y-r-4} textAnchor="middle" fill={regionC.text} fontSize="6.5" fontFamily="Georgia, serif" opacity={isDimmed ? 0.12 : 1}>{f.origin}</text>
+                {words.length > 1 ? (
+                  words.map((w, wi) => (
+                    <text key={wi} x={x} y={y + (wi - (words.length-1)/2) * (fs+2)} textAnchor="middle"
+                      fill={isActive ? f.color : isConnected ? "#e2e8f0" : "#cbd5e1"}
+                      fontSize={fs} fontWeight="bold" fontFamily="Georgia, serif"
+                      opacity={isDimmed ? 0.12 : 1} style={{ transition: "all 0.3s" }}>{w}</text>
+                  ))
+                ) : (
+                  <text x={x} y={y+4} textAnchor="middle"
+                    fill={isActive ? f.color : isConnected ? "#e2e8f0" : "#cbd5e1"}
+                    fontSize={fs} fontWeight="bold" fontFamily="Georgia, serif"
+                    opacity={isDimmed ? 0.12 : 1} style={{ transition: "all 0.3s" }}>{key}</text>
+                )}
+              </g>
+            );
+          })}
+        </svg>
+
+        {/* Info panel */}
+        {active && FRAMEWORKS[active] && (
+          <div style={{
+            position: "absolute", bottom: -8, left: "50%", transform: "translateX(-50%)",
+            width: "88%", maxWidth: 560,
+            background: FRAMEWORKS[active].bg, border: `1px solid ${FRAMEWORKS[active].color}`,
+            borderRadius: 12, padding: "14px 18px",
+            boxShadow: `0 0 40px ${FRAMEWORKS[active].color}22`, zIndex: 10,
+          }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
+              <div>
+                <span style={{ fontSize: 9, color: FRAMEWORKS[active].color, letterSpacing: 2, textTransform: "uppercase" }}>
+                  {FRAMEWORKS[active].type} · {FRAMEWORKS[active].origin}
+                </span>
+                <h3 style={{ margin: "3px 0 0", fontSize: 13, color: "#f0f9ff", fontWeight: "normal" }}>
+                  {active} — {FRAMEWORKS[active].full}
+                </h3>
+              </div>
+              <button onClick={() => setActive(null)} style={{ background: "none", border: "none", color: "#64748b", cursor: "pointer", fontSize: 18, padding: "0 0 0 8px" }}>×</button>
+            </div>
+            <p style={{ fontSize: 12, color: "#94a3b8", margin: "0 0 8px", lineHeight: 1.6 }}>{FRAMEWORKS[active].description}</p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+              {CONNECTIONS.filter(c => c.from===active||c.to===active).map((c, i) => (
+                <span key={i} style={{ fontSize: 9, padding: "2px 8px", borderRadius: 10, background: "rgba(255,255,255,0.05)", color: c.color, border: `1px solid ${c.color}33` }}>
+                  {`${c.from} ${c.label} ${c.to}`}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div style={{ marginTop: 32, textAlign: "center", maxWidth: 640, padding: "0 20px 40px" }}>
+        <p style={{ fontSize: 10, color: "#334155", marginBottom: 8, letterSpacing: 1 }}>
+          Created by Greta Urbanaviciute · ESG Data Strategy & Governance · March 2026
+        </p>
+        <p style={{ fontSize: 10, color: "#1e293b", lineHeight: 1.7, margin: 0 }}>
+          This diagram reflects the author's personal understanding of the ESG reporting landscape as of March 2026. It is intended for informational purposes only and does not constitute legal, compliance, or regulatory advice. The landscape is evolving rapidly — always refer to official guidance from the relevant standard-setting bodies for your specific obligations.
+        </p>
+      </div>
+
+    </div>
+  );
+}
+
+
+    ReactDOM.render(<ESGDiagram />, document.getElementById('root'));
+  </script>
+</body>
+</html>
