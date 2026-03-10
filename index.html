@@ -199,7 +199,7 @@ function ESGDiagram() {
         <p style={{ fontSize: 12, color: "#94a3b8", margin: 0 }}>CSRD · GRI · SBTi · ISSB · TCFD · IFRS · SEC · California SB253/261</p>
       </div>
 
-      {/* Region filter */}
+      {/* Origin filter */}
       <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap", justifyContent: "center" }}>
         {["All", "EU", "International", "US", "US/CA", "UK"].map(r => (
           <button key={r} onClick={() => { setFilter(r); setActive(null); }} style={{
